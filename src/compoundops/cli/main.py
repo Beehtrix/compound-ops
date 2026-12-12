@@ -88,7 +88,7 @@ def build_parser() -> argparse.ArgumentParser:
                           help="confirmation token for APPLY on protected environments; "
                                "the agent may pass this only after explicit human approval")
     deploy_p.add_argument("--accept-risks", dest="accept_risks", action="store_true",
-                          help="proceed despite failing high-severity preflight checks (Phase 3)")
+                          help="proceed despite failing high-severity preflight checks")
     rollback_p = sub.add_parser("rollback", parents=[workflow_parent],
                                 help="rollback workflow")
     rollback_p.add_argument("--approve", action="store_true",
