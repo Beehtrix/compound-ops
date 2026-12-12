@@ -1117,7 +1117,7 @@ scaffolded /path/to/my-app/.ops/project-ops.yaml (template: scripts)
 
 ### `compoundops validate`
 
-**何时用**：manifest 的即时校验器，第 6 章"编辑→validate→修正"循环的工具侧。无副作用、全量收集问题（一次列出全部而不是停在第一个错；报错样例与读法见第 6 章"校验报错怎么读"）。通过时输出 `<manifest 绝对路径>: OK`、退出码 `0`；另有两种不改变退出码的 `warning:` 建议——声明的 secret 未在当前 shell 设置、`warn_percent` > 100 永不触发、`warn_percent` <= 0 总是触发（第 6 章）。
+**何时用**：manifest 的即时校验器，第 6 章"编辑→validate→修正"循环的工具侧。无副作用、全量收集问题（一次列出全部而不是停在第一个错；报错样例与读法见第 6 章"校验报错怎么读"）。通过时输出 `<manifest 绝对路径>: OK`、退出码 `0`；另有三种不改变退出码的 `warning:` 建议——声明的 secret 未在当前 shell 设置、`warn_percent` > 100 永不触发、`warn_percent` <= 0 总是触发（第 6 章）。
 
 | 参数 | 说明 |
 |---|---|
