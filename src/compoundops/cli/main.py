@@ -4,7 +4,7 @@ Exit codes (the agent-facing contract):
     0  success
     1  run executed and failed
     2  blocked by safety policy / argparse usage error
-    3  configuration or usage problem (bad manifest, unknown env, not implemented)
+    3  configuration or usage problem (bad manifest, unknown env)
 """
 
 from __future__ import annotations
@@ -44,8 +44,6 @@ EXIT_OK = 0
 EXIT_FAILED = 1
 EXIT_BLOCKED = 2
 EXIT_CONFIG = 3
-
-STUB_PHASE: dict[str, str] = {}
 
 WORKFLOW_RUNNERS = {
     "inspect": inspect_workflow.run,
@@ -330,13 +328,6 @@ def dispatch(args: argparse.Namespace) -> int:
         return do_learn(args, project_dir)
     if command == "experience":
         return do_experience(args, project_dir)
-
-    if command in STUB_PHASE:
-        return emit_error(
-            args,
-            f"workflow '{command}' is not implemented yet — lands in {STUB_PHASE[command]}",
-            EXIT_CONFIG,
-        )
 
     env_name = getattr(args, "env", "dev")
     if env_name not in manifest.environments:
@@ -640,7 +631,7 @@ def do_validate(args: argparse.Namespace, project_dir: Path) -> int:
             if rule.warn_percent > 100:
                 advisories.append(
                     f"resources.disk[{rule.path}].warn_percent "
-                    f"{rule.warn_percent} is >= 100 and can never trigger")
+                    f"{rule.warn_percent} is > 100 and can never trigger")
             elif rule.warn_percent <= 0:
                 advisories.append(
                     f"resources.disk[{rule.path}].warn_percent "

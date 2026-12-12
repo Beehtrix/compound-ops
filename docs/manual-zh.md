@@ -1,6 +1,6 @@
 # CompoundOps 使用与操作手册
 
-> **版本声明**：本手册对应 CompoundOps **v0.20.1**。本手册命令与行为以仓库源码为准，用 `compoundops --version` 核对本地版本。
+> **版本声明**：本手册对应 CompoundOps **v0.20.2**。本手册命令与行为以仓库源码为准，用 `compoundops --version` 核对本地版本。
 
 **贡献者约定**
 
@@ -22,7 +22,7 @@
 
 ### 手册用法
 
-本手册对应 CompoundOps **v0.20.1**。命令与行为以仓库源码为准；拿不准时用 `$COMPOUNDOPS --version` 核对本地版本。
+本手册对应 CompoundOps **v0.20.2**。命令与行为以仓库源码为准；拿不准时用 `$COMPOUNDOPS --version` 核对本地版本。
 
 手册中的 `$COMPOUNDOPS` 是调用占位符：已把 `compoundops` 装上 PATH 的读者可直接把它替换为 `compoundops`。除非另有说明，示例命令都假设当前目录（cwd）在目标项目的根目录——本手册统一使用仓库自带的示例项目 `examples/image-search`。
 
@@ -67,7 +67,7 @@
 
 本手册不复制安装命令——`pip install` / `git clone` / `skill-install` 这类命令本就不可进文档示例会话。安装（CLI 的 git tag 直装与 wheel 备用两种方式）与三端 skill 安装（用户级 `--host all` 一次装全、`--project` 随项目仓库分发）的权威步骤见 [quickstart-zh.md](quickstart-zh.md) §1。
 
-装好后用 `$COMPOUNDOPS --version` 核对版本——本手册对应 **v0.20.1**（封面版本声明）；该命令的运行示例是第 3 章开头的示例块（第 1 章总览亦提及），此处不重复。从仓库源码（未 pip 安装）运行时，让 `$COMPOUNDOPS` 指向仓库解释器，方法见 quickstart §1 的"验证安装"。
+装好后用 `$COMPOUNDOPS --version` 核对版本——本手册对应 **v0.20.2**（封面版本声明）；该命令的运行示例是第 3 章开头的示例块（第 1 章总览亦提及），此处不重复。从仓库源码（未 pip 安装）运行时，让 `$COMPOUNDOPS` 指向仓库解释器，方法见 quickstart §1 的"验证安装"。
 
 升级一句带过：发新版只打新 tag、不改写旧 tag，升级即**换新 tag 重装**——先更 CLI、再重装 skill、最后 `skill-check` 验证两端一致；命令与顺序见 quickstart 的"升级到新版本"一节，`skill-check` 的行为见第 7 章。怀疑文档行为与本机不符时，第一步永远是 `$COMPOUNDOPS --version` 自查（第 8 章 FAQ 第 7 条）。
 
@@ -288,7 +288,7 @@ rollback plan for image-search/test:
 流程:先跑 plan（如 `compoundops deploy --env prod`,默认 plan 模式）拿到 `approval digest: <16位>`;人在**自己的终端**执行 blocked 提示里给出的完整 approve 命令;按提示输入摘要**尾 4 位**确认;30 分钟内重跑 apply（带 `--mode apply --approve`）即消耗该授权（单次有效）。
 
 | 参数 | 说明 |
-|---|
+|---|---|
 | `--env` / `--task` / `--digest` | 与计划摘要绑定的三元组（直接复制 blocked 输出给出的整条命令） |
 | `--ttl` | 授权有效分钟数（默认 30,上限 1440） |
 | `--project-dir` | 目标项目根目录（默认当前目录） |
@@ -713,7 +713,7 @@ EXP-0002 verified (2026-10-16) — now participates in recall
 **何时用**:把一条**已 verify** 的项目经验推广进组织经验库（v0.11.0）——A 项目踩过的坑,B 项目的 deploy preflight 就能拦。组织库是一个普通 git 仓库的 clone,`$COMPOUNDOPS_ORG_EXPERIENCES` 指向它;`shared/` 全员可见,`teams/<团队>/` 只对声明了 `project.team: <团队>` 的项目生效。promote 是审核责任的交接点:项目里的 `experience verify`（人工门）必须先过,组织库只收已审教训。
 
 | 参数 | 说明 |
-|---|
+|---|---|
 | `EXP-ID` | 项目库中已 verified 的经验 |
 | `--scope` | `shared`（全员）/ `team`（本团队,需 manifest 声明 `project.team`）/ 缺省:声明了团队则 team,否则 shared |
 | `--force` | 同源经验的再次 promote 覆盖旧版 |

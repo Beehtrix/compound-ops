@@ -17,6 +17,7 @@ vector-search's log for the verify sample's log scan to hit.
 import re
 import shutil
 import subprocess
+from difflib import get_close_matches
 from pathlib import Path
 
 from conftest import doc_test_env
@@ -24,6 +25,31 @@ from conftest import doc_test_env
 REPO = Path(__file__).resolve().parents[1]
 DOC = REPO / "docs" / "manual-zh.md"
 SKIP_MARKERS = ("pip install", "git+", "clone", "skill-install", "# skip-in-doc-test")
+
+
+def chapter_slug(heading: str) -> str:
+    # Drop punctuation before replacing spaces: "run / runs" has two spaces.
+    return "".join(c for c in heading.lower() if c.isalnum() or c in " -_").replace(" ", "-")
+
+
+def test_chapter_slug_preserves_spaces_and_drops_punctuation():
+    assert chapter_slug("4. 自定义任务与运行历史（run / runs）") == "4-自定义任务与运行历史run--runs"
+
+
+def test_contents_links_resolve_to_chapters():
+    text = DOC.read_text(encoding="utf-8")
+    toc = text.split("**目录**", 1)[1].split("\n## ", 1)[0]
+    headings = re.findall(r"^## (\d+\. .+)$", text, flags=re.M)
+    chapters = {chapter_slug(h): h for h in headings}
+    links = [line for line in toc.splitlines() if line.startswith("- ")]
+    assert links and chapters, "missing table of contents or numbered chapters"
+    for line in links:
+        match = re.fullmatch(r"- \[.+?\]\(#([^)]+)\)", line)
+        assert match, f"malformed contents link: {line}"
+        anchor = match.group(1)
+        if anchor not in chapters:
+            closest = get_close_matches(anchor, chapters, n=1, cutoff=0)[0]
+            raise AssertionError(f"{line} — closest heading: ## {chapters[closest]} (#{closest})")
 
 
 def runnable_blocks() -> list[str]:

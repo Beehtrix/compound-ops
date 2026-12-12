@@ -1,4 +1,4 @@
-"""CLI smoke tests: help gates, init scaffolding, stub workflows, exit codes."""
+"""CLI smoke tests: help gates, init scaffolding, workflow dispatch, exit codes."""
 
 import json
 import os

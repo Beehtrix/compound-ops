@@ -1,4 +1,6 @@
 """validate: standalone manifest validation (the agent's edit→validate loop)."""
+import json
+
 from compoundops.cli.main import main
 
 
@@ -21,7 +23,6 @@ def test_validate_missing_manifest(tmp_path, capsys):
 
 
 def test_validate_json(tmp_project, capsys):
-    import json
     assert main(["validate", "--project-dir", str(tmp_project), "--json"]) == 0
     payload = json.loads(capsys.readouterr().out)
     assert payload["ok"] is True and payload["command"] == "validate"
@@ -34,7 +35,6 @@ class TestValidateAdvisories:
         (ops / "project-ops.yaml").write_text(body)
 
     def test_unset_secret_is_advisory_not_error(self, tmp_path, monkeypatch, capsys):
-        import json
         monkeypatch.delenv("COMPOUNDOPS_TEST_SECRET", raising=False)
         self._manifest(tmp_path,
                        "project: {name: x}\nenvironments: {dev: {type: local}}\n"
@@ -44,7 +44,6 @@ class TestValidateAdvisories:
         assert any("COMPOUNDOPS_TEST_SECRET" in a for a in payload["advisories"])
 
     def test_set_secret_is_silent(self, tmp_path, monkeypatch, capsys):
-        import json
         monkeypatch.setenv("COMPOUNDOPS_TEST_SECRET", "v")
         self._manifest(tmp_path,
                        "project: {name: x}\nenvironments: {dev: {type: local}}\n"
@@ -58,7 +57,10 @@ class TestValidateAdvisories:
                        "resources:\n  disk:\n    - path: /data1\n      warn_percent: 101\n")
         assert main(["validate", "--project-dir", str(tmp_path)]) == 0
         out = capsys.readouterr().out
-        assert "warning:" in out and "warn_percent" in out
+        message = "resources.disk[/data1].warn_percent 101 is > 100 and can never trigger"
+        assert f"warning: {message}" in out.splitlines()
+        assert main(["validate", "--project-dir", str(tmp_path), "--json"]) == 0
+        assert json.loads(capsys.readouterr().out)["advisories"] == [message]
 
     def test_threshold_of_zero_is_advisory(self, tmp_path, capsys):
         self._manifest(tmp_path,
@@ -69,7 +71,6 @@ class TestValidateAdvisories:
         assert "warning:" in out and "warn_percent 0 is <= 0 and always triggers" in out
 
     def test_negative_threshold_is_advisory(self, tmp_path, capsys):
-        import json
         self._manifest(tmp_path,
                        "project: {name: x}\nenvironments: {dev: {type: local}}\n"
                        "resources:\n  disk:\n    - path: /data1\n      warn_percent: -5\n")
@@ -79,7 +80,6 @@ class TestValidateAdvisories:
             "resources.disk[/data1].warn_percent -5 is <= 0 and always triggers"]
 
     def test_threshold_at_100_is_not_advisory(self, tmp_path, capsys):
-        import json
         self._manifest(tmp_path,
                        "project: {name: x}\nenvironments: {dev: {type: local}}\n"
                        "resources:\n  disk:\n    - path: /data1\n      warn_percent: 100\n")
