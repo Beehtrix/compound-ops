@@ -12,10 +12,15 @@ import yaml
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SRC = REPO_ROOT / "src"
 
-SUBCOMMANDS = [
-    "inspect", "test", "deploy", "verify", "health", "diagnose",
-    "recall", "learn", "init", "experience", "rollback", "feedback", "run",
-]
+def registered_subcommands() -> list[str]:
+    """Every top-level command build_parser() registers, so a new command is covered by default."""
+    from compoundops.cli.main import build_parser
+
+    choices = build_parser()._subparsers._group_actions[0].choices
+    return sorted(choices)
+
+
+SUBCOMMANDS = registered_subcommands()
 
 
 def run_cli(args: list[str], cwd: Path) -> subprocess.CompletedProcess:
@@ -31,6 +36,11 @@ class TestHelpGates:
         proc = run_cli(["--help"], tmp_path)
         assert proc.returncode == 0
         assert "compoundops" in proc.stdout
+
+    def test_the_help_cases_cover_the_whole_command_list(self):
+        assert len(SUBCOMMANDS) >= 13
+        for name in ("approve", "runs", "skill-check", "skill-install", "validate"):
+            assert name in SUBCOMMANDS
 
     @pytest.mark.parametrize("sub", SUBCOMMANDS)
     def test_every_subcommand_help_exits_zero(self, tmp_path, sub):
