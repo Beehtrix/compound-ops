@@ -43,20 +43,49 @@ def parser_flags() -> dict[str, set[str]]:
     return out
 
 
-def manual_sections() -> dict[str, set[str]]:
+def manual_sections(text: str | None = None) -> dict[str, set[str]]:
     """command path -> flags documented in its `### `compoundops ...`` section."""
-    text = DOC.read_text(encoding="utf-8")
+    if text is None:
+        text = DOC.read_text(encoding="utf-8")
     out: dict[str, set[str]] = {}
     matches = list(re.finditer(
         r"^### `compoundops ([a-z][a-z0-9-]*(?: [a-z][a-z0-9-]*)?)`", text, flags=re.M))
     for i, m in enumerate(matches):
         start = m.end()
         end = matches[i + 1].start() if i + 1 < len(matches) else len(text)
-        body = re.split(r"^#{2,3} ", text[start:end], maxsplit=1)[0]
-        flags = set(re.findall(r"^\| `(--[a-z-]+)`", body, flags=re.M))
+        body = re.split(r"^#{2,3} ", text[start:end], maxsplit=1, flags=re.M)[0]
+        flags = set()
+        for first_cell in re.findall(r"^\|([^|\n]*)\|", body, flags=re.M):
+            flags.update(re.findall(r"`(--[\w-]+)`", first_cell))
         if flags:
             out[m.group(1)] = flags
     return out
+
+
+def test_manual_sections_collects_grouped_flags():
+    text = """\
+### `compoundops approve`
+| `--env` / `--task` / `--digest` | Approval details |
+
+### `compoundops runs audit`
+| `--since` / `--all` | Time window |
+| `--env` / `--actor` / `--task` | Filters |
+"""
+    assert manual_sections(text) == {
+        "approve": {"--env", "--task", "--digest"},
+        "runs audit": {"--since", "--all", "--env", "--actor", "--task"},
+    }
+
+
+def test_manual_sections_ignores_descriptions_and_unrelated_sections():
+    text = """\
+### `compoundops approve`
+| `--env` | See also `--description-only` |
+
+## Troubleshooting
+| `--unrelated` | Example |
+"""
+    assert manual_sections(text) == {"approve": {"--env"}}
 
 
 def test_every_command_has_a_section():
